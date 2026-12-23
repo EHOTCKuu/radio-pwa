@@ -1,7 +1,7 @@
 # Radio PWA 📻
 
-> **📲 Скачать приложение (Android):** [radio-pwa-v1.0.0.apk](https://github.com/EHOTCKuu/radio-pwa/releases/download/v1.0.0/radio-pwa-v1.0.0.apk) *(или открыть [страницу релизов](https://github.com/EHOTCKuu/radio-pwa/releases/))*  
-> **Примечание:** сборка протестирована на Android. PWA также ставится на главный экран через Chrome («Установить приложение»).
+> **📲 Скачать PWA-сборку (Android/Web):** [radio-pwa-web.zip](https://github.com/EHOTCKuu/radio-pwa/releases/download/v1.0.0/radio-pwa-web.zip) *(или открыть [страницу релизов](https://github.com/EHOTCKuu/radio-pwa/releases/))*  
+> **Примечание:** архив содержит готовую сборку PWA (`dist`). Распакуй, залей на любой HTTPS-хостинг (или открой локально через `npm run preview`) и в Chrome на Android выбери **«Установить приложение»**.
 
 Мобильное веб-приложение (PWA) для прослушивания онлайн-радио. Делал как пет-проект, чтобы на практике потренировать React 18, TypeScript, Zustand с персистентностью, SCSS Modules, нативный HTML5 `<audio>` и интеграцию с Media Session API.
 
