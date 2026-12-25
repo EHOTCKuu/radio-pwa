@@ -1,7 +1,12 @@
 import type { Station } from '../types'
 
-const API = 'https://de1.api.radio-browser.info/json/stations'
-const TIMEOUT_MS = 8000
+const API_HOSTS = [
+  'https://de1.api.radio-browser.info/json/stations',
+  'https://nl1.api.radio-browser.info/json/stations',
+  'https://at1.api.radio-browser.info/json/stations'
+]
+const TIMEOUT_MS = 15000
+const CACHE_TTL = 5 * 60 * 1000
 
 type CacheEntry = {
   timestamp: number
@@ -9,7 +14,6 @@ type CacheEntry = {
 }
 
 const cache = new Map<string, CacheEntry>()
-const CACHE_TTL = 5 * 60 * 1000
 
 export class ApiError extends Error {
   kind: 'timeout' | 'network' | 'http' | 'parse'
@@ -19,7 +23,7 @@ export class ApiError extends Error {
   }
 }
 
-async function fetchJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+async function fetchJsonWithTimeout<T>(url: string, signal?: AbortSignal): Promise<T> {
   const controller = new AbortController()
   const timeoutId = window.setTimeout(() => controller.abort(), TIMEOUT_MS)
   if (signal) {
@@ -42,6 +46,19 @@ async function fetchJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   }
 }
 
+async function fetchFromAnyHost<T>(buildPath: (host: string) => string, signal?: AbortSignal): Promise<T> {
+  let lastError: unknown = null
+  for (const host of API_HOSTS) {
+    try {
+      return await fetchJsonWithTimeout<T>(buildPath(host), signal)
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') throw e
+      lastError = e
+    }
+  }
+  throw lastError instanceof Error ? lastError : new ApiError('network')
+}
+
 function isHttps(s: Station): boolean {
   const url = s.url_resolved || s.url || ''
   return url.startsWith('https://')
@@ -61,25 +78,25 @@ export async function searchStations(params: SearchStationsArgs): Promise<Statio
     order: 'clickcount',
     reverse: 'true'
   })
-  let url: string
+  let path: string
   if (params.name) {
     query.set('name', params.name)
-    url = `${API}/search?${query.toString()}`
+    path = `/search?${query.toString()}`
   } else if (params.tag) {
     query.set('tag', params.tag)
-    url = `${API}/search?${query.toString()}`
+    path = `/search?${query.toString()}`
   } else {
-    url = `${API}?${query.toString()}`
+    path = `?${query.toString()}`
   }
 
-  const key = url
-  const cached = cache.get(key)
+  const cacheKey = path
+  const cached = cache.get(cacheKey)
   if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
     return cached.data
   }
 
-  const data = await fetchJson<Station[]>(url, params.signal)
+  const data = await fetchFromAnyHost<Station[]>((host) => `${host}${path}`, params.signal)
   const filtered = data.filter(isHttps)
-  cache.set(key, { timestamp: Date.now(), data: filtered })
+  cache.set(cacheKey, { timestamp: Date.now(), data: filtered })
   return filtered
 }
