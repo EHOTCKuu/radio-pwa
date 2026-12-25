@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  base: '/radio-pwa/',
   plugins: [
     react(),
     VitePWA({
@@ -16,7 +17,8 @@ export default defineConfig({
         background_color: '#000000',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/',
+        start_url: '/radio-pwa/',
+        scope: '/radio-pwa/',
         lang: 'en',
         dir: 'ltr',
         categories: ['music', 'entertainment'],
@@ -35,8 +37,8 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-        navigateFallback: 'index.html',
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}'],
+        navigateFallback: '/radio-pwa/index.html',
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/de1\.api\.radio-browser\.info\/.*/i,
